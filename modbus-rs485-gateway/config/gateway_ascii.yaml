@@ -1,0 +1,39 @@
+# Gateway configuration: custom ASCII device, RS-485 9600 8 N 1 ("9600 0 1")
+tcp:
+  host: 127.0.0.1
+  port: 1503
+serial:
+  port: /tmp/gw_serial          # symlink created by sim/run_e2e.sh (socat pty); real: /dev/ttyUSB0
+  baudrate: 9600
+  bytesize: 8
+  parity: N                     # "0" or "none" also accepted
+  stopbits: 1
+  direction_control: auto       # auto = USB-RS485 adapter handles TX/RX; rts = manual RTS control
+  rts_tx_level: true
+  turnaround_s: 0.001
+protocol:
+  type: ascii_custom             # modbus_rtu | ascii_custom
+  response_timeout_s: 0.3
+  retries: 1
+devices:
+  - unit_id: 1                  # Modbus TCP unit ID the PLC uses
+    serial_address: 1           # device address on RS-485
+    process_values:
+      - {name: PV0_counter, device_register: 0}
+      - {name: PV1, device_register: 1}
+      - {name: PV2, device_register: 2}
+      - {name: PV3, device_register: 3}
+    setpoints:
+      - {name: SP0, device_register: 8}
+      - {name: SP1, device_register: 9}
+poll:
+  interval_s: 0.25
+  degraded_after: 1
+  fault_after: 3
+  recover_after: 3
+watchdog:
+  plc_timeout_s: 5.0
+  heartbeat_period_s: 0.5
+safe_state:
+  mode: hold_last               # hold_last | zero  (stale flag is always set)
+state_file: /tmp/gw_state_ascii.json
